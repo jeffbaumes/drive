@@ -17,6 +17,8 @@ export interface DesktopSession {
   detail?: string;
   /** Non-empty when the session is waiting on the person. */
   needsAction?: string;
+  /** A run of a scheduled task rather than a session someone opened. */
+  scheduled?: boolean;
 }
 
 export function defaultSessionsDir(): string {
@@ -72,6 +74,30 @@ export class DesktopIndex {
   }
 }
 
+/**
+ * Every session of the account and organization used most recently. Older
+ * organizations' folders keep sessions the app no longer shows.
+ */
+export function allSessions(dir: string = defaultSessionsDir()): DesktopSession[] {
+  let best: DesktopSession[] = [];
+  let bestAt = -1;
+  for (const a of list(dir)) {
+    for (const b of list(path.join(dir, a))) {
+      const org = path.join(dir, a, b);
+      const sessions = list(org)
+        .filter((f) => f.endsWith('.json'))
+        .map((f) => readSession(f.slice(0, -5), path.join(org, f)))
+        .filter((s): s is DesktopSession => !!s);
+      const at = Math.max(-1, ...sessions.map((s) => s.lastActivityAt ?? 0));
+      if (at > bestAt) {
+        best = sessions;
+        bestAt = at;
+      }
+    }
+  }
+  return best;
+}
+
 function list(dir: string): string[] {
   try {
     return fs.readdirSync(dir);
@@ -100,6 +126,7 @@ function readSession(id: string, file: string): DesktopSession | undefined {
       category: str(s.status_category),
       detail: str(s.status_detail),
       needsAction: str(s.needs_action),
+      scheduled: !!d.scheduledTaskId,
     };
   } catch {
     return undefined;

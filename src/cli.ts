@@ -4,7 +4,8 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { DesktopIndex } from './desktop';
+import { allSessions, DesktopIndex } from './desktop';
+import { importable, seed } from './bootstrap';
 import { Item, parse, path as goalPath } from './model';
 import { newWork, sessionNews, todo, workKeys } from './todo';
 import { ack, Entry, match, newId, readSidecar, sidecarPath, Status, STATUSES, writeSidecar } from './sidecar';
@@ -32,7 +33,9 @@ usage: drive <command> [--file goals.md] [options]
       --note <text>      add to the line's history
       --ack              accept the line's current text (clears "edited")
   drop <id>            remove an entry whose line was deleted
-  init                 create a starter goals file
+  init [--empty]       create a goals file listing your open Claude Desktop
+                       sessions, each linked so its status shows; --empty
+                       skips the sessions
 
 The file is found from --file, then $DRIVE_FILE, then ./goals.md,
 then ~/goals/goals.md. The sidecar sits next to it as .<name>.drive.json.
@@ -45,7 +48,7 @@ function args(argv: string[]) {
     const a = argv[i];
     if (a.startsWith('--')) {
       const [k, inline] = a.slice(2).split(/=(.*)/s);
-      const flag = ['ack', 'clear-question', 'json', 'help'].includes(k);
+      const flag = ['ack', 'clear-question', 'json', 'help', 'empty'].includes(k);
       const v = inline ?? (flag ? 'true' : argv[++i]);
       if (v === undefined) die(`--${k} needs a value`);
       opts.set(k, [...(opts.get(k) ?? []), v]);
@@ -90,8 +93,11 @@ function main(): void {
     const file = path.resolve(a.one('file') ?? process.env.DRIVE_FILE ?? path.join(os.homedir(), 'goals', 'goals.md'));
     if (fs.existsSync(file)) die(`${file} already exists`);
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, STARTER);
-    process.stdout.write(`created ${file}\n`);
+    const sessions = a.has('empty') ? [] : importable(allSessions(), path.dirname(file));
+    const { markdown, entries } = seed(INTRO, sessions);
+    fs.writeFileSync(file, markdown);
+    if (entries.length) writeSidecar(sidecarPath(file), { version: 1, entries });
+    process.stdout.write(`created ${file} with ${entries.length} existing session${entries.length === 1 ? '' : 's'}\n`);
     return;
   }
 
@@ -232,14 +238,10 @@ function main(): void {
   die(`unknown command ${cmd}\n\n${HELP}`);
 }
 
-const STARTER = `# Goals
+const INTRO = `# Goals
 
 Write what you want, in your own words. This file is yours: nothing else edits it.
 End a line with " !" when you want it worked on. Indent to break a goal down.
-
-## Example goal
-- a small first task for an agent !
-- a thought that is not ready yet
 `;
 
 main();

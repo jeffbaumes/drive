@@ -50,6 +50,12 @@ sidecar, and the editor only draws.** Nobody edits the other side's file.
   matched by text and parent, not line number). A reworded line shows ◇ until
   the coordinator passes the change to its session.
 
+`drive init` starts the file with a flat list of your open Claude Desktop
+sessions under `## Sessions`, newest first, each already linked so its status
+shows right away. Scheduled-task runs and archived sessions are left out.
+Move them under your own headings and nest them from there; status follows
+each line. `--empty` skips the import.
+
 A file is a Drive file when it's named `goals.md`, ends in `.goals.md`, or has
 a sidecar next to it.
 
@@ -121,7 +127,7 @@ drive set <line|id> ...    --status --detail --question --clear-question
                            --session <id> --link <url> --link-state <s>
                            --note <text> --ack
 drive drop <id>            forget an entry whose line was deleted
-drive init                 create ~/goals/goals.md
+drive init [--empty]       create ~/goals/goals.md listing your open sessions
 ```
 
 The file comes from `--file`, then `$DRIVE_FILE`, then `./goals.md`, then
@@ -135,7 +141,7 @@ npm install
 npm run package                       # builds drive-0.1.0.vsix
 code --install-extension drive-0.1.0.vsix
 npm link                              # puts `drive` on your PATH
-drive init                            # ~/goals/goals.md
+drive init                            # ~/goals/goals.md, seeded with your sessions
 cp coordinator/CLAUDE.md ~/goals/
 ```
 
