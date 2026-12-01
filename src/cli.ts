@@ -40,7 +40,7 @@ usage: drive <command> [--file goals.md] [options]
                        skips the sessions
 
 The file is found from --file, then $DRIVE_FILE, then ./goals.md,
-then ~/goals/goals.md. The sidecar sits next to it as .<name>.drive.json.
+then ~/drive/goals.md. The sidecar sits next to it as .<name>.drive.json.
 `;
 
 function args(argv: string[]) {
@@ -65,7 +65,7 @@ function die(msg: string): never {
 }
 
 function findFile(flag?: string): string {
-  const candidates = [flag, process.env.DRIVE_FILE, path.resolve('goals.md'), path.join(os.homedir(), 'goals', 'goals.md')];
+  const candidates = [flag, process.env.DRIVE_FILE, path.resolve('goals.md'), path.join(os.homedir(), 'drive', 'goals.md')];
   for (const c of candidates) if (c && fs.existsSync(c)) return path.resolve(c);
   if (flag) die(`no such file: ${flag}`);
   die('no goals file found (try --file, $DRIVE_FILE, or `drive init`)');
@@ -92,7 +92,7 @@ function main(): void {
   }
 
   if (cmd === 'init') {
-    const file = path.resolve(a.one('file') ?? process.env.DRIVE_FILE ?? path.join(os.homedir(), 'goals', 'goals.md'));
+    const file = path.resolve(a.one('file') ?? process.env.DRIVE_FILE ?? path.join(os.homedir(), 'drive', 'goals.md'));
     if (fs.existsSync(file)) die(`${file} already exists`);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const sessions = a.has('empty') ? [] : importable(allSessions(), path.dirname(file));

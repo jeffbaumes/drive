@@ -43,15 +43,15 @@ session state. Nothing needs syncing.
 Install, from a terminal:
 
 ```bash
-git clone https://github.com/jeffbaumes/drive && cd drive
+git clone https://github.com/jeffbaumes/drive drive-src && cd drive-src   # not ~/drive: that is where your goals live
 npm install && npm run build && npm link   # the drive CLI the mod runs
-drive init                                 # ~/goals/goals.md, seeded with your sessions
-cp coordinator/CLAUDE.md ~/goals/
+drive init                                 # ~/drive/goals.md, seeded with your sessions
+cp coordinator/CLAUDE.md ~/drive/
 claude plugin marketplace add "$PWD"
-cd ~/goals && claude plugin install drive@drive --scope project
+cd ~/drive && claude plugin install drive@drive --scope project
 ```
 
-Then start a Code session in Claude Desktop with `~/goals` as its folder.
+Then start a Code session in Claude Desktop with `~/drive` as its folder.
 
 From GitHub instead of a clone, the mod alone installs with
 `/plugin install drive --marketplace jeffbaumes/drive` at a terminal prompt.
@@ -163,26 +163,26 @@ drive set <line|id> ...    --status --detail --question --clear-question
                            --session <id> --link <url> --link-state <s>
                            --note <text> --ack
 drive drop <id>            forget an entry whose line was deleted
-drive init [--empty]       create ~/goals/goals.md listing your open sessions
+drive init [--empty]       create ~/drive/goals.md listing your open sessions
 ```
 
 The file comes from `--file`, then `$DRIVE_FILE`, then `./goals.md`, then
-`~/goals/goals.md`.
+`~/drive/goals.md`.
 
 ## Install
 
 ```bash
-git clone https://github.com/jeffbaumes/drive && cd drive
+git clone https://github.com/jeffbaumes/drive drive-src && cd drive-src   # not ~/drive: that is where your goals live
 npm install
 npm run package                       # builds drive-0.1.0.vsix
 code --install-extension drive-0.1.0.vsix
 npm link                              # puts `drive` on your PATH
-drive init                            # ~/goals/goals.md, seeded with your sessions
-cp coordinator/CLAUDE.md ~/goals/
+drive init                            # ~/drive/goals.md, seeded with your sessions
+cp coordinator/CLAUDE.md ~/drive/
 ```
 
-Then open `~/goals/goals.md` in VS Code, and start a Claude Desktop session in
-`~/goals` to be the coordinator.
+Then open `~/drive/goals.md` in VS Code, and start a Claude Desktop session in
+`~/drive` to be the coordinator.
 
 ## Develop
 
