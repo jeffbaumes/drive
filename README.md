@@ -91,6 +91,12 @@ copied next to it. Say **"sync"** and it:
 Sessions started by the coordinator report back to it automatically, so the
 editor stays current without you switching windows.
 
+You don't have to say "sync" after the first time. The coordinator keeps a
+`drive wait` running in the background. When you save a new ` !` line, an
+edit or a deletion and then stop typing for a few seconds, the command exits
+and wakes the coordinator, which syncs. Because nobody asked in chat, a sync
+started this way proposes new sessions as cards you start with a click.
+
 ### Live session status
 
 The extension also reads Claude Desktop's own per-session summaries (read-only)
@@ -104,6 +110,7 @@ they change, Drive quietly falls back to the sidecar alone.
 ```
 drive show                 the file with status, as the editor draws it
 drive todo                 JSON: queued, edited, deleted lines and open questions
+drive wait [--quiet <s>]   block until you add work, then print `todo`
 drive status               JSON: every line with its entry and goal chain
 drive set <line|id> ...    --status --detail --question --clear-question
                            --session <id> --link <url> --link-state <s>
@@ -141,8 +148,6 @@ Set `VSCODE_PATH` to use an installed VS Code instead of downloading one.
 
 ## Not yet
 
-- **Waking the coordinator on save.** Today you say "sync". A Claude Desktop
-  mod or a small watcher could nudge the coordinator when a ` !` appears.
 - **PR and CI state without the coordinator.** The extension could ask `gh`
   directly for linked PRs.
 - **Other editors.** The sidecar is the whole protocol, so any editor that can

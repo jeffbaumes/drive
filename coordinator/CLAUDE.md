@@ -42,7 +42,24 @@ When the person says "sync" (or "go", "update", "what's next"):
    An edited line with no session only needs `--ack`.
 4. For each **deleted** line, ask the person whether to stop or archive its
    sessions. When they've answered, `drive drop <id>`.
-5. Reply with a few lines: what started, what's waiting on them.
+5. Start `drive wait` again in the background ("Watching the file").
+6. Reply with a few lines: what started, what's waiting on them.
+
+## Watching the file
+
+Keep one `drive wait` running in the background (Bash with
+`run_in_background`), so you sync when the person adds work instead of when
+they say "sync". It exits, printing the same JSON as `drive todo`, once the
+file has a new ` !` line, an edit or a deletion and has sat still for a few
+seconds. Moves, unmarked lines and open questions don't wake it.
+
+- Start it at the end of your first turn in this session, and again at the
+  end of every sync. Never run two: if one you started is still running,
+  leave it.
+- When it exits, run the sync above from its output. A sync woken this way
+  was not asked for in chat, so propose sessions as cards; don't start them.
+- If the person asks you to stop watching, stop it and don't restart it until
+  they ask.
 
 ## When a session reports back
 

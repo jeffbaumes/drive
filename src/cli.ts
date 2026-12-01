@@ -6,6 +6,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { DesktopIndex } from './desktop';
 import { Item, parse, path as goalPath } from './model';
+import { newWork, todo, workKeys } from './todo';
 import { ack, Entry, match, newId, readSidecar, sidecarPath, Status, STATUSES, writeSidecar } from './sidecar';
 import { GLYPH, view } from './view';
 
@@ -16,6 +17,10 @@ usage: drive <command> [--file goals.md] [options]
   show                 every annotated line, as the editor draws it
   todo                 JSON of what needs the coordinator: queued lines,
                        edited lines, deleted lines, open questions
+  wait [--quiet <s>]   block until the person adds work (a new " !" line,
+                       an edit, a deletion), then print \`todo\` and exit;
+                       waits until the file has been still for --quiet
+                       seconds (default 5) so half-typed lines don't count
   status               JSON of every line with its entry and path
   set <line|id> ...    record status for a line (1-based) or entry id
       --status <s>       ${STATUSES.join(' | ')}
@@ -111,21 +116,7 @@ function main(): void {
   if (cmd === 'todo' || cmd === 'status') {
     const out: Record<string, unknown> = { file, sidecar: scPath };
     if (cmd === 'todo') {
-      const queued: unknown[] = [];
-      const edited: unknown[] = [];
-      const questions: unknown[] = [];
-      items.forEach((it, i) => {
-        const b = m.byItem.get(i);
-        if (!b && it.go) queued.push(line(items, i));
-        if (b?.edited) edited.push({ ...line(items, i), id: b.entry.id, was: b.entry.text, status: b.entry.status, sessions: b.entry.sessions ?? [] });
-        if (b && !b.edited && b.entry.question) questions.push({ ...line(items, i), id: b.entry.id, question: b.entry.question, sessions: b.entry.sessions ?? [] });
-      });
-      Object.assign(out, {
-        queued,
-        edited,
-        deleted: m.orphans.map((e) => ({ id: e.id, was: e.text, status: e.status, sessions: e.sessions ?? [] })),
-        questions,
-      });
+      Object.assign(out, todo(items, m));
     } else {
       out.lines = items.map((it, i) => {
         const b = m.byItem.get(i);
@@ -134,6 +125,37 @@ function main(): void {
       out.deleted = m.orphans;
     }
     process.stdout.write(JSON.stringify(out, null, 2) + '\n');
+    return;
+  }
+
+  if (cmd === 'wait') {
+    const quiet = Number(a.one('quiet') ?? 5) * 1000;
+    if (!Number.isFinite(quiet) || quiet < 0) die('--quiet needs a number of seconds');
+    const baseline = workKeys(todo(items, m));
+    const mtime = (f: string) => {
+      try {
+        return fs.statSync(f).mtimeMs;
+      } catch {
+        return 0;
+      }
+    };
+    const stamp = () => `${mtime(file)}:${mtime(scPath)}`;
+    let checked = stamp();
+    const timer = setInterval(() => {
+      const s = stamp();
+      if (s === checked || Date.now() - mtime(file) < quiet) return;
+      checked = s;
+      let now;
+      try {
+        const cur = load(file);
+        now = todo(cur.items, cur.m);
+      } catch {
+        return; // mid-save; the next change retries
+      }
+      if (!newWork(baseline, workKeys(now)).length) return;
+      clearInterval(timer);
+      process.stdout.write(JSON.stringify({ file, sidecar: scPath, ...now }, null, 2) + '\n');
+    }, 1000);
     return;
   }
 
