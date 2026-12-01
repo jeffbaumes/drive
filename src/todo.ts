@@ -41,3 +41,52 @@ export function workKeys(t: Todo): Set<string> {
 export function newWork(baseline: Set<string>, now: Set<string>): string[] {
   return [...now].filter((k) => !baseline.has(k));
 }
+
+export interface SessionNews {
+  line: number;
+  text: string;
+  path: string[];
+  id: string;
+  status: string;
+  session: string;
+  title?: string;
+  /** Claude Desktop's own one-line summary of the session's last turn. */
+  summary?: string;
+  detail?: string;
+  /** Non-empty when the session is waiting on the person. */
+  needsAction?: string;
+}
+
+/**
+ * Linked sessions with activity after their entry was last updated, for
+ * lines still in flight. Sessions are detached, so nothing reports back on its
+ * own: this is how a sync finds which ones to read.
+ */
+export function sessionNews(
+  items: Item[],
+  m: Match,
+  lookup: (id: string) => { lastActivityAt?: number; title?: string; category?: string; detail?: string; needsAction?: string } | undefined,
+): SessionNews[] {
+  const out: SessionNews[] = [];
+  for (const [i, b] of m.byItem) {
+    if (b.entry.status === 'done' || b.entry.status === 'dropped') continue;
+    const since = Date.parse(b.entry.updated) || 0;
+    for (const session of b.entry.sessions ?? []) {
+      const s = lookup(session);
+      if (!s?.lastActivityAt || s.lastActivityAt <= since) continue;
+      out.push({
+        line: items[i].line + 1,
+        text: items[i].text,
+        path: goalPath(items, i),
+        id: b.entry.id,
+        status: b.entry.status,
+        session,
+        title: s.title,
+        summary: s.category,
+        detail: s.detail,
+        needsAction: s.needsAction || undefined,
+      });
+    }
+  }
+  return out.sort((a, b) => a.line - b.line);
+}

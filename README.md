@@ -86,10 +86,14 @@ copied next to it. Say **"sync"** and it:
 2. starts (or proposes) a session for each queued line, with a brief written
    from that line and its goal chain only;
 3. records each session with `drive set <line> --status working --session <id>`;
-4. as sessions report back, records progress, questions, PRs and results.
+4. catches up on sessions active since the last sync: progress, questions,
+   PRs and results.
 
-Sessions started by the coordinator report back to it automatically, so the
-editor stays current without you switching windows.
+Sessions are flat: the coordinator detaches each one to top level right after
+starting it, so the file holds the structure and nothing reports up a chain.
+The editor shows each session's live state straight from Claude Desktop, and
+`drive todo` lists sessions active since their line was last updated, so each
+sync catches up on their PRs, questions and results.
 
 You don't have to say "sync" after the first time. The coordinator keeps a
 `drive wait` running in the background. When you save a new ` !` line, an
@@ -109,7 +113,8 @@ they change, Drive quietly falls back to the sidecar alone.
 
 ```
 drive show                 the file with status, as the editor draws it
-drive todo                 JSON: queued, edited, deleted lines and open questions
+drive todo                 JSON: queued, edited, deleted lines, open questions,
+                           and sessions with news since their line was updated
 drive wait [--quiet <s>]   block until you add work, then print `todo`
 drive status               JSON: every line with its entry and goal chain
 drive set <line|id> ...    --status --detail --question --clear-question

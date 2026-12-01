@@ -6,7 +6,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { DesktopIndex } from './desktop';
 import { Item, parse, path as goalPath } from './model';
-import { newWork, todo, workKeys } from './todo';
+import { newWork, sessionNews, todo, workKeys } from './todo';
 import { ack, Entry, match, newId, readSidecar, sidecarPath, Status, STATUSES, writeSidecar } from './sidecar';
 import { GLYPH, view } from './view';
 
@@ -16,7 +16,8 @@ usage: drive <command> [--file goals.md] [options]
 
   show                 every annotated line, as the editor draws it
   todo                 JSON of what needs the coordinator: queued lines,
-                       edited lines, deleted lines, open questions
+                       edited lines, deleted lines, open questions, and
+                       linked sessions active since their line was updated
   wait [--quiet <s>]   block until the person adds work (a new " !" line,
                        an edit, a deletion), then print \`todo\` and exit;
                        waits until the file has been still for --quiet
@@ -116,7 +117,8 @@ function main(): void {
   if (cmd === 'todo' || cmd === 'status') {
     const out: Record<string, unknown> = { file, sidecar: scPath };
     if (cmd === 'todo') {
-      Object.assign(out, todo(items, m));
+      const desk = new DesktopIndex();
+      Object.assign(out, todo(items, m), { sessions: sessionNews(items, m, (id) => desk.get(id)) });
     } else {
       out.lines = items.map((it, i) => {
         const b = m.byItem.get(i);
