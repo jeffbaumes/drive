@@ -1,0 +1,149 @@
+# Drive
+
+A private goals file that steers your Claude sessions, with their live status
+drawn right in the editor.
+
+![Drive annotating a goals file in VS Code](docs/editor.png)
+
+You write what you want in a plain markdown file, in your own words. Lines you
+mark with ` !` get picked up by a Claude **coordinator** session, which starts
+work sessions, follows their PRs, and records what's happening in a **sidecar**
+file. The editor draws that status onto your lines as you type:
+
+- **gutter icons**: queued ○, working ◐, question ?, in review ◆, done ✓,
+  failed ✗, blocked ■, and ◇ when you've changed a line since the coordinator
+  last looked at it
+- **inline italic notes** at the end of each line, like Git blame: the latest
+  report, PR number and state, and how long ago it happened
+- **rollups** on headings and parent items: `1/3 done · 1 working · 1 question`
+- **questions** from agents shown as a prompt above the line; click it to open
+  the session and answer
+- **hovers** with the goal chain, linked sessions (click to open in Claude
+  Desktop), PRs and history
+
+![Hovering a line shows its sessions, links and history](docs/hover.png)
+
+## Why
+
+Chats are private, and so is a programmer's to-do list. Issue trackers and
+checked-in specs are public. Drive keeps intent in a file only you edit, and
+lets the coordinator decide what leaves it: a brief for a session, a branch,
+a PR description.
+
+The rule is simple: **you write the goals file, the coordinator writes the
+sidecar, and the editor only draws.** Nobody edits the other side's file.
+
+## The goals file
+
+```markdown
+## Ship the pricing page
+- usage-based pricing table !
+  - stripe checkout in test mode !
+  - annual plans
+- explain the free tier limits on the landing page !
+```
+
+- Headings and indentation make goals and subgoals.
+- End a line with ` !` (or press `Ctrl+Alt+Enter`) to mark it for the coordinator.
+  Lines without it are just thoughts.
+- Edit freely. Status follows each line through rewording and moving (it's
+  matched by text and parent, not line number). A reworded line shows ◇ until
+  the coordinator passes the change to its session.
+
+A file is a Drive file when it's named `goals.md`, ends in `.goals.md`, or has
+a sidecar next to it.
+
+## The sidecar
+
+`.goals.md.drive.json`, next to the goals file. Each entry is one line's status:
+
+```json
+{
+  "id": "fgg5r7",
+  "key": "usage-based pricing table",
+  "text": "usage-based pricing table",
+  "parentKey": "ship the pricing page",
+  "status": "working",
+  "detail": "table renders; wiring plan ids",
+  "sessions": ["local_…"],
+  "links": [{ "url": "https://github.com/you/site/pull/42", "state": "open" }],
+  "updated": "2026-12-01T13:20:00Z",
+  "history": [{ "at": "…", "status": "working", "note": "started" }]
+}
+```
+
+Statuses: `working`, `question`, `review`, `blocked`, `done`, `failed`,
+`dropped`, `idle`. "Queued" and "edited" are worked out from the goals file,
+never stored.
+
+## The coordinator
+
+The coordinator is an ordinary Claude Code session in Claude Desktop, opened in
+the folder that holds your goals file, with [`coordinator/CLAUDE.md`](coordinator/CLAUDE.md)
+copied next to it. Say **"sync"** and it:
+
+1. runs `drive todo` to see queued, edited and deleted lines and open questions;
+2. starts (or proposes) a session for each queued line, with a brief written
+   from that line and its goal chain only;
+3. records each session with `drive set <line> --status working --session <id>`;
+4. as sessions report back, records progress, questions, PRs and results.
+
+Sessions started by the coordinator report back to it automatically, so the
+editor stays current without you switching windows.
+
+### Live session status
+
+The extension also reads Claude Desktop's own per-session summaries (read-only)
+for every session linked in the sidecar. So when a session finishes a turn or
+starts waiting on you, the line updates before the coordinator records anything.
+This reads the app's internal metadata files, which are not a public API: if
+they change, Drive quietly falls back to the sidecar alone.
+
+## The CLI
+
+```
+drive show                 the file with status, as the editor draws it
+drive todo                 JSON: queued, edited, deleted lines and open questions
+drive status               JSON: every line with its entry and goal chain
+drive set <line|id> ...    --status --detail --question --clear-question
+                           --session <id> --link <url> --link-state <s>
+                           --note <text> --ack
+drive drop <id>            forget an entry whose line was deleted
+drive init                 create ~/goals/goals.md
+```
+
+The file comes from `--file`, then `$DRIVE_FILE`, then `./goals.md`, then
+`~/goals/goals.md`.
+
+## Install
+
+```bash
+git clone https://github.com/jeffbaumes/drive && cd drive
+npm install
+npm run package                       # builds drive-0.1.0.vsix
+code --install-extension drive-0.1.0.vsix
+npm link                              # puts `drive` on your PATH
+drive init                            # ~/goals/goals.md
+cp coordinator/CLAUDE.md ~/goals/
+```
+
+Then open `~/goals/goals.md` in VS Code, and start a Claude Desktop session in
+`~/goals` to be the coordinator.
+
+## Develop
+
+```bash
+npm test         # unit tests (parser, matching, rollups)
+npm run itest    # launches VS Code with the extension and checks hovers and lenses
+```
+
+Set `VSCODE_PATH` to use an installed VS Code instead of downloading one.
+
+## Not yet
+
+- **Waking the coordinator on save.** Today you say "sync". A Claude Desktop
+  mod or a small watcher could nudge the coordinator when a ` !` appears.
+- **PR and CI state without the coordinator.** The extension could ask `gh`
+  directly for linked PRs.
+- **Other editors.** The sidecar is the whole protocol, so any editor that can
+  draw gutter marks and end-of-line text can show it.

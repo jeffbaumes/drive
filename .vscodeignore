@@ -1,0 +1,11 @@
+src/**
+docs/**
+examples/**
+coordinator/**
+out/test/**
+out/itest/**
+**/*.map
+.vscode-test/**
+node_modules/**
+tsconfig.json
+.gitignore

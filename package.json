@@ -1,0 +1,104 @@
+{
+  "name": "drive",
+  "displayName": "Drive",
+  "description": "A private goals file that steers your Claude sessions, with their live status drawn right in the editor.",
+  "version": "0.1.0",
+  "publisher": "jeffbaumes",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jeffbaumes/drive"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "claude",
+    "agents",
+    "goals",
+    "todo",
+    "spec"
+  ],
+  "main": "./out/extension.js",
+  "bin": {
+    "drive": "./out/cli.js"
+  },
+  "activationEvents": [
+    "onLanguage:markdown"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "drive.toggleGo",
+        "title": "Drive: Toggle Go Marker"
+      },
+      {
+        "command": "drive.openSidecar",
+        "title": "Drive: Open Sidecar File"
+      },
+      {
+        "command": "drive.refresh",
+        "title": "Drive: Refresh"
+      },
+      {
+        "command": "drive.openSession",
+        "title": "Drive: Open Claude Session"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "drive.toggleGo",
+        "key": "ctrl+alt+enter",
+        "mac": "cmd+alt+enter",
+        "when": "editorTextFocus && drive.active"
+      }
+    ],
+    "configuration": {
+      "title": "Drive",
+      "properties": {
+        "drive.fileNames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "goals.md"
+          ],
+          "description": "Markdown file names that Drive treats as goals files. Files ending in .goals.md, and any markdown file with a Drive sidecar next to it, are always included."
+        },
+        "drive.claudeDesktopSessionsDir": {
+          "type": "string",
+          "default": "",
+          "description": "Folder where Claude Desktop keeps Code session metadata. Leave empty to use the platform default. Drive reads it (never writes) to show live session status."
+        },
+        "drive.sessionLink": {
+          "type": "string",
+          "default": "claude://claude.ai/epitaxy/{id}",
+          "description": "Link used to open a Claude session; {id} is replaced with the session id."
+        },
+        "drive.inlineText": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show status text at the end of each line."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "watch": "tsc -w -p .",
+    "test": "npm run build && node --test \"out/test/**/*.test.js\"",
+    "package": "npm run build && vsce package --no-dependencies",
+    "itest": "npm run build && node out/itest/run.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^3.2.0",
+    "typescript": "^5.6.0"
+  }
+}

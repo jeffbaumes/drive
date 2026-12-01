@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "fgg5r7",
+      "key": "usage-based pricing table",
+      "text": "usage-based pricing table",
+      "parentKey": "ship the pricing page",
+      "status": "working",
+      "updated": "2026-12-01T13:22:16.267Z",
+      "line": 3,
+      "detail": "table renders; wiring plan ids",
+      "sessions": [
+        "local_00000000-0000-4000-8000-000000000001"
+      ],
+      "history": [
+        {
+          "at": "2026-12-01T13:22:16.267Z",
+          "status": "working",
+          "note": "started"
+        }
+      ]
+    },
+    {
+      "id": "fez76n",
+      "key": "stripe checkout in test mode",
+      "text": "stripe checkout in test mode",
+      "parentKey": "usage-based pricing table",
+      "status": "question",
+      "updated": "2026-12-01T13:22:16.295Z",
+      "line": 4,
+      "question": "Use Checkout or Payment Element?",
+      "sessions": [
+        "local_00000000-0000-4000-8000-000000000002"
+      ],
+      "history": [
+        {
+          "at": "2026-12-01T13:22:16.295Z",
+          "status": "question",
+          "note": "status question"
+        }
+      ]
+    },
+    {
+      "id": "d71xd9",
+      "key": "explain the free tier limits on the landing page",
+      "text": "explain the free tier limits on the landing page",
+      "parentKey": "ship the pricing page",
+      "status": "review",
+      "updated": "2026-12-01T13:22:16.320Z",
+      "line": 6,
+      "detail": "copy + FAQ section",
+      "sessions": [
+        "local_00000000-0000-4000-8000-000000000003"
+      ],
+      "links": [
+        {
+          "url": "https://github.com/example/site/pull/42",
+          "state": "open"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-01T13:22:16.320Z",
+          "status": "review",
+          "note": "status review"
+        }
+      ]
+    },
+    {
+      "id": "foup2g",
+      "key": "api server",
+      "text": "api server",
+      "parentKey": "move hosting off the old provider",
+      "status": "done",
+      "updated": "2026-12-01T13:22:16.347Z",
+      "line": 9,
+      "detail": "deployed; old DNS kept 1 week",
+      "sessions": [
+        "local_00000000-0000-4000-8000-000000000004"
+      ],
+      "links": [
+        {
+          "url": "https://github.com/example/api/pull/17",
+          "state": "merged"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-01T13:22:16.347Z",
+          "status": "done",
+          "note": "status done"
+        }
+      ]
+    },
+    {
+      "id": "og2zef",
+      "key": "static site",
+      "text": "static site",
+      "parentKey": "move hosting off the old provider",
+      "status": "failed",
+      "updated": "2026-12-01T13:22:16.371Z",
+      "line": 10,
+      "detail": "build OOM on large images",
+      "sessions": [
+        "local_00000000-0000-4000-8000-000000000005"
+      ],
+      "links": [
+        {
+          "url": "https://github.com/example/site/pull/43",
+          "state": "ci failing"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-01T13:22:16.371Z",
+          "status": "failed",
+          "note": "status failed"
+        }
+      ]
+    },
+    {
+      "id": "jr1if1",
+      "key": "understand why signups dipped in november",
+      "text": "Understand why signups dipped in November",
+      "parentKey": "goals",
+      "status": "working",
+      "updated": "2026-12-01T13:22:16.398Z",
+      "line": 13,
+      "detail": "pulled analytics; comparing cohorts",
+      "sessions": [
+        "local_00000000-0000-4000-8000-000000000006"
+      ],
+      "history": [
+        {
+          "at": "2026-12-01T13:22:16.398Z",
+          "status": "working",
+          "note": "status working"
+        }
+      ]
+    }
+  ]
+}
