@@ -1,0 +1,6 @@
+{
+  "name": "drive",
+  "version": "0.1.0",
+  "description": "A pane beside the Drive session showing your goals file with each line's live session status, and buttons to start or open its session.",
+  "types": "./types/index.d.ts"
+}

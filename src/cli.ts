@@ -16,6 +16,8 @@ const HELP = `drive — a private goals file that steers Claude sessions
 usage: drive <command> [--file goals.md] [options]
 
   show                 every annotated line, as the editor draws it
+  view                 JSON of every heading and list line with its status,
+                       inline note and sessions, for drawing
   todo                 JSON of what needs the coordinator: queued lines,
                        edited lines, deleted lines, open questions, and
                        linked sessions active since their line was updated
@@ -103,6 +105,35 @@ function main(): void {
 
   const file = findFile(a.one('file'));
   const { items, scPath, sidecar, m } = load(file);
+
+  if (cmd === 'view') {
+    const views = view(items, m, new DesktopIndex());
+    const level = (i: number): number => (items[i].parent < 0 ? 0 : 1 + level(items[i].parent));
+    const rows = views
+      .filter((v) => items[v.item].kind !== 'text')
+      .map((v) => {
+        const it = items[v.item];
+        return {
+          line: it.line + 1,
+          kind: it.kind,
+          level: level(v.item),
+          text: it.text,
+          go: it.go,
+          id: v.binding?.entry.id,
+          look: v.look,
+          glyph: v.look ? GLYPH[v.look] : undefined,
+          inline: v.inline,
+          question: v.question,
+          sessions: (v.binding?.entry.sessions ?? []).map((id) => {
+            const s = v.sessions.find((x) => x.id === id);
+            return { id, title: s?.title, archived: s?.archived, needsAction: s?.needsAction };
+          }),
+          path: goalPath(items, v.item),
+        };
+      });
+    process.stdout.write(JSON.stringify({ file, sidecar: scPath, rows }) + '\n');
+    return;
+  }
 
   if (cmd === 'show') {
     const views = view(items, m, new DesktopIndex());

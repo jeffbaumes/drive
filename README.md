@@ -23,6 +23,42 @@ file. The editor draws that status onto your lines as you type:
 
 ![Hovering a line shows its sessions, links and history](docs/hover.png)
 
+## Drive in Claude Desktop
+
+The main way to use Drive is a **Drive session**: a Claude Code session in
+Claude Desktop opened in the folder that holds `goals.md`, with the Drive mod
+installed. The mod draws the file in a pane beside the chat, every heading and
+line with its status, refreshed every few seconds from Claude Desktop's own
+session state. Nothing needs syncing.
+
+- Press a line that has a session to open that session.
+- Press a line without one (`▶`, or `○` when it ends in ` !`) to put
+  "Start the goals line …" in the prompt box. Send it, and the Drive session
+  sets the work up the way you start work (a workspace, a worktree, a launch
+  routine), links the new session to the line and detaches it to top level.
+- Ask the Drive session in chat to add, move, nest or reword lines.
+  Links follow the lines.
+- `/drive` opens the pane in any session.
+
+Install, from a terminal:
+
+```bash
+git clone https://github.com/jeffbaumes/drive && cd drive
+npm install && npm run build && npm link   # the drive CLI the mod runs
+drive init                                 # ~/goals/goals.md, seeded with your sessions
+cp coordinator/CLAUDE.md ~/goals/
+claude plugin marketplace add "$PWD"
+cd ~/goals && claude plugin install drive@drive --scope project
+```
+
+Then start a Code session in Claude Desktop with `~/goals` as its folder.
+
+From GitHub instead of a clone, the mod alone installs with
+`/plugin install drive --marketplace jeffbaumes/drive` at a terminal prompt.
+
+The VS Code extension below draws the same status in the editor. It is the
+earlier way to use Drive and still works.
+
 ## Why
 
 Chats are private, and so is a programmer's to-do list. Issue trackers and

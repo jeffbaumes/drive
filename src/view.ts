@@ -55,6 +55,10 @@ export function view(items: Item[], m: Match, desktop?: DesktopIndex, now = Date
       .filter((s): s is DesktopSession => !!s);
     let look = lookOf(item, binding);
     let question = binding?.entry.question;
+    // Archiving every linked session finishes the line.
+    if (sessions.length && sessions.every((s) => s.archived) && look !== 'edited' && look !== 'dropped' && look !== 'failed') {
+      look = 'done';
+    }
     // A session waiting on the person outranks a stale "working".
     const waiting = sessions.find((s) => s.needsAction);
     if (waiting && (look === 'working' || look === 'idle')) {
@@ -74,7 +78,7 @@ function inlineText(items: Item[], views: LineView[], v: LineView, now: number):
 
   if (v.look === 'queued') parts.push('queued');
   if (v.look === 'edited' && e) parts.push(`edited since ${e.status}`);
-  if (e && v.look !== 'edited') parts.push(v.look === 'question' ? 'waiting on you' : e.status);
+  if (e && v.look !== 'edited') parts.push(v.look === 'question' ? 'waiting on you' : v.look ?? e.status);
 
   if (v.look === 'question' && v.question) {
     parts[parts.length - 1] = `asks: ${v.question}`;

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { descendants, parse, path, toggleGo } from '../model';
 import { Entry, match, similarity } from '../sidecar';
 import { view } from '../view';
+import { DesktopIndex, DesktopSession } from '../desktop';
 
 const SRC = `# Launch
 - pricing page !
@@ -88,4 +89,22 @@ test('view derives queued, edited and rollups', () => {
   assert.equal(v[2].look, 'done');
   assert.equal(v[3].look, 'edited');
   assert.equal(v[0].inline, '1/3 done · 1 queued · 1 edited');
+});
+
+test('live Desktop state: waiting on you, and archived means done', () => {
+  const items = parse(`# Goal\n- one\n- two\n`);
+  const e1 = entry('1', 'one', 'goal', 1);
+  e1.sessions = ['s1'];
+  const e2 = entry('2', 'two', 'goal', 2);
+  e2.sessions = ['s2'];
+  const live: Record<string, DesktopSession> = {
+    s1: { id: 's1', needsAction: 'which repo?' },
+    s2: { id: 's2', archived: true },
+  };
+  const desk = { get: (id: string) => live[id] } as unknown as DesktopIndex;
+  const v = view(items, match(items, [e1, e2]), desk);
+  assert.equal(v[1].look, 'question');
+  assert.equal(v[1].question, 'which repo?');
+  assert.equal(v[2].look, 'done');
+  assert.match(v[2].inline ?? '', /^done/);
 });
